@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>☠️ HACKER CALL TERMINAL — ENHANCED ☠️</title>
+<style>
+  /* ---- HORRIBLE HACKER THEME (enhanced) ---- */
+  @font-face{font-family: "hackfont";src: local("Courier New"), local("monospace");}
+  :root{
+    --bg:#04140a; --panel:#001a00; --accent:#00ff44; --muted:#0f3b2a; --danger:#ff3355; --glass: rgba(255,255,255,0.02);
+  }
+  html,body{height:100%;margin:0;background:radial-gradient(circle at 10% 10%, #07220f, #000); color:var(--accent); font-family: hackfont, monospace; -webkit-font-smoothing:antialiased}
+  .frame{max-width:1200px;margin:16px auto;padding:12px;border:6px double rgba(0,255,68,0.06);box-shadow:0 30px 80px rgba(0,0,0,0.9);background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.8)); position:relative; overflow:hidden; border-radius:10px}
+  .titlebar{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:3px solid rgba(0,255,68,0.06)}
+  .logo{width:44px;height:30px;border-radius:4px;background:linear-gradient(45deg,#002b00,#004000);box-shadow:0 4px 12px rgba(0,0,0,0.5) inset}
+  .title{font-weight:900;font-size:18px;color:#00ff8a;letter-spacing:1px;text-shadow:0 1px 0 #001}
+  .blink{animation: blink 1s steps(2, start) infinite}
+  @keyframes blink{50%{opacity:0.12;transform:translateY(-1px) rotate(-0.5deg)}}
+  .actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .pill{padding:6px 10px;border-radius:999px;background:rgba(0,0,0,0.5);border:2px solid rgba(0,255,68,0.06);color:#0f3}
+  .pill.warn{background:linear-gradient(90deg,#330005,#440011);color:var(--danger);border-color:rgba(255,51,85,0.25)}
+
+  .main{display:grid;grid-template-columns:1fr 380px;gap:14px;padding:12px}
+  .left{background:linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.6));border:2px solid rgba(0,255,68,0.05);padding:12px;min-height:520px;position:relative}
+  .video-wrap{display:flex;gap:12px}
+  .local,.remote{flex:1;border:4px inset rgba(0,255,68,0.06);background:#000;position:relative;overflow:hidden;border-radius:6px}
+  video{display:block;width:100%;height:320px;object-fit:cover;background:#000}
+  .cam-label{position:absolute;left:8px;top:8px;background:rgba(0,0,0,0.6);padding:6px 8px;border-radius:4px;color:#0f0;font-weight:900;letter-spacing:0.6px}
+
+  .glitch{pointer-events:none;position:absolute;inset:0;mix-blend-mode:screen;opacity:0.12;background: repeating-linear-gradient(180deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 4px);animation: jitter 0.6s infinite}
+  @keyframes jitter{0%{transform:translate(0,0)}50%{transform:translate(-1px,1px)}100%{transform:translate(0,0)}}
+
+  .syslog{margin-top:12px;border-top:2px dashed rgba(0,255,68,0.06);padding-top:10px;height:120px;overflow:auto;background:#00130b;padding:10px;font-size:13px}
+  .syslog .line{line-height:1.25;margin-bottom:4px;color:#8aff9c}
+  .syslog .err{color:var(--danger)}
+  .statrow{display:flex;gap:12px;margin-top:10px;align-items:center}
+  .meter{flex:1;height:10px;background:linear-gradient(90deg,#002b00,#003300);border-radius:4px;overflow:hidden;border:1px solid rgba(0,255,68,0.05)}
+  .meter > i{display:block;height:100%;background:linear-gradient(90deg,#00ff66,#00b34a);width:20%}
+  .small{font-size:12px;color:#9affba}
+
+  .right{background:linear-gradient(180deg,#03140a,#00120a);padding:12px;border-left:2px solid rgba(0,255,68,0.02);min-height:520px}
+  .panel{background:#010a06;padding:12px;border-radius:8px;border:2px solid rgba(0,255,68,0.04);margin-bottom:12px}
+  label{display:block;color:#9affc7;font-size:13px;margin-bottom:6px}
+  textarea{width:100%;height:96px;background:#00160c;color:#caffd3;padding:8px;border-radius:6px;border:2px solid rgba(0,255,68,0.03);font-family:monospace;resize:vertical}
+  .btn{display:inline-block;padding:8px 12px;border-radius:6px;background:linear-gradient(180deg,#00ff44,#00c93a);color:#001;font-weight:900;border:2px solid rgba(0,0,0,0.4);cursor:pointer;margin-right:6px}
+  .btn.danger{background:linear-gradient(180deg,#ff3344,#cc2233);color:#fff}
+  .little{font-size:12px;color:#88ffb0}
+  .logbox{height:220px;overflow:auto;background:linear-gradient(180deg,#00130b,#000);border-radius:6px;padding:8px;border:1px dashed rgba(0,255,68,0.06);font-family:monospace;font-size:12px;color:#8aff9c}
+
+  .intrusion{position:absolute;right:10px;top:72px;padding:12px 18px;border-radius:8px;background:linear-gradient(90deg,#330005,#660011);color:var(--danger);font-weight:900;border:3px solid rgba(255,51,85,0.18);box-shadow:0 12px 30px rgba(255,50,80,0.06);transform:rotate(-8deg)}
+
+  .matrix{position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:soft-light;opacity:0.06}
+  .static{position:absolute;inset:0;pointer-events:none;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="100%" height="100%" fill="%23000"/><g fill="%2300ff55" opacity="0.02"><circle cx="6" cy="6" r="1"/><circle cx="18" cy="10" r="1"/><circle cx="30" cy="26" r="1"/></g></svg>');mix-blend-mode:overlay;opacity:0.28}
+
+  /* device info grid */
+  .dev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .dev-card{background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.45));padding:10px;border-radius:8px;border:1px solid rgba(0,255,68,0.04);font-size:13px}
+  .dev-card h4{margin:0 0 6px 0;font-size:12px;color:#bfffc9}
+  .dev-val{font-weight:900;color:#d9ffd7;word-break:break-all}
+  .copy{float:right;background:transparent;border:1px dashed rgba(255,255,255,0.04);padding:4px 6px;border-radius:4px;cursor:pointer}
+  .badge{display:inline-block;padding:4px 6px;border-radius:6px;background:rgba(0,0,0,0.4);border:1px solid rgba(0,255,68,0.06);font-size:11px;margin-right:6px}
+
+  /* audio level */
+  .vumeter{height:8px;background:#00150c;border-radius:4px;overflow:hidden;border:1px solid rgba(0,255,68,0.03)}
+  .vumeter > i{display:block;height:100%;background:linear-gradient(90deg,#00ff66,#f9ff66);width:6%}
+
+  /* responsive */
+  @media (max-width:920px){ .main{grid-template-columns:1fr} .right{order:2} .left{order:1} video{height:220px} }
+</style>
+</head>
+<body>
+  <div class="frame" role="application" aria-label="Hacker Call Terminal Enhanced">
+    <div class="titlebar" style="z-index:5">
+      <div class="logo"></div>
+      <div class="title blink">█ HACKER CALL TERMINAL — ENHANCED • 0xDEADBEEF</div>
+      <div class="actions">
+        <div class="pill little">DEVICE: <span id="deviceType">—</span></div>
+        <div class="pill warn">SIGNAL: MANUAL</div>
+        <div class="pill" id="connPill">DISCONNECTED</div>
+      </div>
+    </div>
+
+    <div class="main" style="position:relative;z-index:6">
+      <div class="left">
+        <div class="video-wrap">
+          <div class="local">
+            <div class="cam-label">LOCAL • STREAM • <span id="localLabel">—</span></div>
+            <video id="localVideo" autoplay playsinline muted></video>
+            <div style="position:absolute;right:8px;top:8px;text-align:right;font-size:12px;color:#9affc7;padding:6px;background:rgba(0,0,0,0.4);border-radius:6px">Audio: <span id="audioState">—</span></div>
+          </div>
+          <div class="remote">
+            <div class="cam-label">REMOTE • STREAM • <span id="remoteLabel">—</span></div>
+            <video id="remoteVideo" autoplay playsinline></video>
+          </div>
+        </div>
+
+        <div class="statrow">
+          <div style="width:220px">
+            <div class="small">CPU LOAD</div>
+            <div class="meter"><i id="cpuBar"></i></div>
+          </div>
+          <div style="width:220px">
+            <div class="small">NET QUALITY</div>
+            <div class="meter"><i id="netBar" style="width:30%"></i></div>
+          </div>
+          <div style="flex:1;text-align:right">
+            <div class="small">CALL STATUS</div>
+            <div style="font-weight:900;color:#9aff9c" id="callState">IDLE</div>
+          </div>
+        </div>
+
+        <div class="syslog" id="syslog"></div>
+
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <div style="flex:1">
+            <div class="dev-card"><h4>Microphone Level</h4><div class="vumeter"><i id="micLevel"></i></div></div>
+          </div>
+          <div style="width:260px">
+            <div class="dev-card"><h4>Active Permissions</h4><div id="permList"><span class="badge">—</span></div></div>
+          </div>
+        </div>
+
+        <div class="glitch" aria-hidden="true"></div>
+        <div class="intrusion">!! ALERT: UNAUTHORIZED SESSION ??</div>
+      </div>
+
+      <div class="right">
+        <div class="panel">
+          <label>1) OFFER (Caller) — CREATE & COPY</label>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="createOffer">CREATE OFFER</button>
+            <button class="btn" id="copyOffer">COPY OFFER</button>
+            <button class="btn" id="autoOffer">AUTO (LOCAL)</button>
+          </div>
+          <textarea id="offerBox" placeholder="Offer will appear here..."></textarea>
+        </div>
+
+        <div class="panel">
+          <label>2) PASTE OFFER (Receiver) → CREATE ANSWER</label>
+          <textarea id="remoteOfferBox" placeholder="Paste offer here..."></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" id="createAnswer">CREATE ANSWER</button>
+            <button class="btn" id="copyAnswer">COPY ANSWER</button>
+            <button class="btn" id="autoAnswer">AUTO (LOCAL)</button>
+          </div>
+          <textarea id="answerBox" placeholder="Answer will appear here..."></textarea>
+        </div>
+
+        <div class="panel">
+          <label>3) PASTE ANSWER (Caller) → SET REMOTE</label>
+          <textarea id="remoteAnswerBox" placeholder="Paste answer here..."></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" id="setAnswer">SET REMOTE ANSWER</button>
+            <button class="btn danger" id="hangup">HANG UP</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <label>DEVICE & ENVIRONMENT</label>
+          <div class="dev-grid" id="deviceGrid">
+            <!-- dynamic device cards inserted here -->
+          </div>
+          <div style="margin-top:8px;text-align:right"><button class="btn" id="copyAllInfo">COPY ALL INFO</button></div>
+        </div>
+
+        <div class="panel">
+          <label>ICE & DEBUG LOGS</label>
+          <div class="logbox" id="logBox"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <canvas class="matrix" id="matrixCanvas"></canvas>
+    <div class="static" aria-hidden="true"></div>
+  </div>
+
+<script>
+/* Enhanced WebRTC single-file with device info and nicer UI
+   - Shows detailed device info (browser, OS, memory, cores, battery, connection)
+   - Lists media devices (camera/mic) and permission status
+   - Live microphone level VU meter
+   - Copy-to-clipboard for info
+*/
+
+// DOM refs
+const localVideo = document.getElementById('localVideo');
+const remoteVideo = document.getElementById('remoteVideo');
+const offerBox = document.getElementById('offerBox');
+const answerBox = document.getElementById('answerBox');
+const remoteOfferBox = document.getElementById('remoteOfferBox');
+const remoteAnswerBox = document.getElementById('remoteAnswerBox');
+const logBox = document.getElementById('logBox');
+const syslog = document.getElementById('syslog');
+const connPill = document.getElementById('connPill');
+const callState = document.getElementById('callState');
+const cpuBar = document.getElementById('cpuBar');
+const netBar = document.getElementById('netBar');
+const micLevel = document.getElementById('micLevel');
+const deviceGrid = document.getElementById('deviceGrid');
+const deviceType = document.getElementById('deviceType');
+const localLabel = document.getElementById('localLabel');
+const remoteLabel = document.getElementById('remoteLabel');
+const audioState = document.getElementById('audioState');
+
+const createOfferBtn = document.getElementById('createOffer');
+const copyOfferBtn = document.getElementById('copyOffer');
+const createAnswerBtn = document.getElementById('createAnswer');
+const copyAnswerBtn = document.getElementById('copyAnswer');
+const setAnswerBtn = document.getElementById('setAnswer');
+const hangupBtn = document.getElementById('hangup');
+const autoOfferBtn = document.getElementById('autoOffer');
+const autoAnswerBtn = document.getElementById('autoAnswer');
+const copyAllInfoBtn = document.getElementById('copyAllInfo');
+
+let pc = null;
+let localStream = null;
+let iceCandidates = [];
+let audioAnalyser, audioDataArray, audioContext, analyserNode, micSource;
+
+// STUN config
+const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+
+function log(msg){ const ts = new Date().toLocaleTimeString(); logBox.innerHTML = `<div>[${ts}] ${msg}</div>` + logBox.innerHTML; }
+function sys(msg, cls=''){ const el = document.createElement('div'); el.className='line '+(cls||''); el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`; syslog.prepend(el); while(syslog.childNodes.length>200) syslog.removeChild(syslog.lastChild); }
+
+// matrix background (same as before)
+(function matrix(){ const c=document.getElementById('matrixCanvas'), ctx=c.getContext('2d'); let cols,drops; function resize(){ c.width=c.offsetWidth; c.height=c.offsetHeight; cols=Math.floor(c.width/10); drops=Array(cols).fill(1); } resize(); window.addEventListener('resize', resize); const letters='01'; setInterval(()=>{ ctx.fillStyle='rgba(0,0,0,0.08)'; ctx.fillRect(0,0,c.width,c.height); ctx.fillStyle='rgba(0,255,120,0.06)'; ctx.font='10px monospace'; for(let i=0;i<cols;i++){ const text=letters[Math.floor(Math.random()*letters.length)]; ctx.fillText(text, i*10, drops[i]*10); if(drops[i]*10 > c.height && Math.random()>0.975) drops[i]=0; drops[i]++; } }, 60); })();
+
+// fake bars
+setInterval(()=>{ cpuBar.style.width = (20 + Math.floor(Math.random()*60)) + '%'; netBar.style.width = (20 + Math.floor(Math.random()*70)) + '%'; }, 1200);
+
+// get device info
+async function gatherDeviceInfo(){
+  const info = {};
+  info.userAgent = navigator.userAgent;
+  info.platform = navigator.platform || 'unknown';
+  info.language = navigator.language || 'unknown';
+  info.hardwareConcurrency = navigator.hardwareConcurrency || 'unknown';
+  info.deviceMemory = navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'unknown';
+  info.screenResolution = `${screen.width} x ${screen.height}`;
+  info.pixelRatio = window.devicePixelRatio || 1;
+  info.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown';
+  info.online = navigator.onLine;
+  // connection info if available
+  try{ const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection; if(c){ info.connection = {downlink: c.downlink, rtt: c.rtt, effectiveType: c.effectiveType, saveData: c.saveData}; } }
+  catch(e){}
+  // battery
+  try{ if(navigator.getBattery){ const bat = await navigator.getBattery(); info.battery = {charging: bat.charging, level: Math.round(bat.level*100)+'%'}; } }
+  catch(e){}
+  // permissions quick check
+  info.permissions = {};
+  const perms = ['camera','microphone','geolocation','notifications'];
+  for(const p of perms){ try{ const q = await navigator.permissions.query({name: p}); info.permissions[p]=q.state; } catch(e){ info.permissions[p]='unsupported'; } }
+  // media devices
+  try{ const devices = await navigator.mediaDevices.enumerateDevices(); info.devices = devices.map(d=>({kind:d.kind,label:d.label||d.deviceId,id:d.deviceId})); } catch(e){ info.devices = []; }
+  return info;
+}
+
+function makeCard(title, html){ const el = document.createElement('div'); el.className='dev-card'; el.innerHTML = `<h4>${title}<button class="copy" data-content='${escapeHtml(html)}' title="Copy">📋</button></h4><div class="dev-val">${html}</div>`; const btn = el.querySelector('.copy'); btn.onclick = ()=>{ navigator.clipboard.writeText(unescapeHtml(btn.dataset.content)).then(()=>sys('Copied '+title)); }; return el; }
+
+function escapeHtml(str){ return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function unescapeHtml(str){ return str; }
+
+async function renderDevicePanel(){ const info = await gatherDeviceInfo(); deviceGrid.innerHTML='';
+  deviceGrid.appendChild(makeCard('User Agent', info.userAgent));
+  deviceGrid.appendChild(makeCard('Platform', info.platform+' — '+info.language));
+  deviceGrid.appendChild(makeCard('Cores / Memory', (info.hardwareConcurrency||'—') + ' cores • ' + (info.deviceMemory||'—')));
+  deviceGrid.appendChild(makeCard('Screen', info.screenResolution + ' @ DPR ' + info.pixelRatio));
+  deviceGrid.appendChild(makeCard('Timezone', info.timezone));
+  deviceGrid.appendChild(makeCard('Online / Connection', info.online + (info.connection?(' • '+info.connection.effectiveType+' • rtt:'+info.connection.rtt+'ms • dl:'+info.connection.downlink+'Mbps'):'') ));
+  deviceGrid.appendChild(makeCard('Battery', info.battery? (info.battery.level + (info.battery.charging? ' • charging':'') ) : 'unknown'));
+  const permHtml = Object.entries(info.permissions).map(([k,v])=>`<span class="badge">${k}: ${v}</span>`).join(' ');
+  deviceGrid.appendChild(makeCard('Permissions', permHtml));
+  const devicesHtml = info.devices.map(d=>`(${d.kind}) ${d.label || d.id}`).join('<br>') || 'No devices listed';
+  deviceGrid.appendChild(makeCard('Media Devices', devicesHtml));
+
+  // top title device type
+  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+  deviceType.textContent = isMobile ? 'Mobile' : 'Desktop';
+}
+
+// start media and set up mic analyser
+async function startMedia(){ try{
+    localStream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+    localVideo.srcObject = localStream;
+    sys('Local camera stream started'); log('Camera stream active');
+    initPeer();
+    // label
+    const cam = localStream.getVideoTracks()[0]; localLabel.textContent = cam ? cam.label || 'camera' : 'no-camera';
+    const mic = localStream.getAudioTracks()[0]; audioState.textContent = mic ? 'enabled' : 'disabled';
+    setupAudioMeter(localStream);
+    renderDevicePanel();
+  } catch(e){ sys('Failed to start camera: '+e.message,'err'); log('Camera permission denied or device error'); renderDevicePanel(); }
+}
+
+function setupAudioMeter(stream){ try{
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  analyserNode = audioContext.createAnalyser(); analyserNode.fftSize = 256; const bufferLength = analyserNode.frequencyBinCount; audioDataArray = new Uint8Array(bufferLength);
+  micSource = audioContext.createMediaStreamSource(stream);
+  micSource.connect(analyserNode);
+  audioAnalyser = setInterval(()=>{ analyserNode.getByteFrequencyData(audioDataArray); let sum=0; for(let i=0;i<audioDataArray.length;i++){ sum += audioDataArray[i]; } const avg = sum/audioDataArray.length; const pct = Math.min(100, Math.round((avg/255)*100)); micLevel.style.width = pct + '%'; }, 120);
+  // change badge
+  audioState.textContent = 'live';
+ }catch(e){ console.warn('audio analyser failed',e); }
+}
+
+function stopAudioMeter(){ try{ if(audioAnalyser) clearInterval(audioAnalyser); if(audioContext) audioContext.close(); }catch(e){} }
+
+// init peer (keeps original behaviour)
+function initPeer(){ if (pc) return; pc = new RTCPeerConnection(rtcConfig); connPill.textContent = 'READY'; connPill.style.background = '#001'; connPill.style.color = '#0f0'; callState.textContent = 'READY'; if (localStream) localStream.getTracks().forEach(t=>pc.addTrack(t, localStream));
+  pc.ontrack = (ev)=>{ remoteVideo.srcObject = ev.streams[0]; sys('Remote track attached'); callState.textContent = 'STREAMING'; connPill.textContent = 'CONNECTED'; connPill.style.background = '#002'; remoteLabel.textContent = 'active'; };
+  pc.onicecandidate = (e)=>{ if (e.candidate){ iceCandidates.push(e.candidate); log('New ICE candidate: ' + JSON.stringify(e.candidate).slice(0,120)+'...'); } else { log('ICE gathering finished'); } };
+  pc.onconnectionstatechange = ()=>{ log('Connection state: '+pc.connectionState); if (pc.connectionState === 'connected'){ connPill.textContent = 'CONNECTED'; callState.textContent = 'CONNECTED'; sys('Peer connected'); } else if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected'){ connPill.textContent = 'DISCONNECTED'; connPill.style.background = '#330000'; callState.textContent = 'DISCONNECTED'; sys('Peer disconnected','err'); } };
+  pc.oniceconnectionstatechange = ()=>{ log('ICE connection: '+pc.iceConnectionState); };
+  sys('PeerConnection initialized'); }
+
+// Create Offer
+createOfferBtn.onclick = async ()=>{ try{ if(!pc) initPeer(); sys('Creating SDP offer...'); const offer = await pc.createOffer(); await pc.setLocalDescription(offer); setTimeout(()=> { offerBox.value = JSON.stringify(pc.localDescription); sys('Offer ready'); }, 800); } catch(e){ sys('Offer error: '+e.message,'err'); } };
+copyOfferBtn.onclick = async ()=>{ try{ await navigator.clipboard.writeText(offerBox.value); sys('Offer copied to clipboard'); }catch(e){ sys('Copy failed','err'); } };
+autoOfferBtn.onclick = async ()=>{ await createOfferBtn.click(); setTimeout(()=> { remoteOfferBox.value = offerBox.value; sys('Auto-offer placed in remote box (local test)'); }, 1200); };
+
+// Create Answer
+createAnswerBtn.onclick = async ()=>{ try{ const raw = remoteOfferBox.value.trim(); if(!raw){ alert('Paste offer first'); return; } if(!pc) initPeer(); sys('Applying remote offer...'); const offer = JSON.parse(raw); await pc.setRemoteDescription(new RTCSessionDescription(offer)); const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); setTimeout(()=> { answerBox.value = JSON.stringify(pc.localDescription); sys('Answer ready'); }, 800); }catch(e){ sys('Answer error: '+e.message,'err'); } };
+copyAnswerBtn.onclick = async ()=>{ try{ await navigator.clipboard.writeText(answerBox.value); sys('Answer copied to clipboard'); }catch(e){ sys('Copy failed','err'); } };
+autoAnswerBtn.onclick = async ()=>{ await createAnswerBtn.click(); setTimeout(()=> { remoteAnswerBox.value = answerBox.value; sys('Auto-answer placed (local loop)'); }, 1200); };
+
+// Set remote answer
+setAnswerBtn.onclick = async ()=>{ try{ const raw = remoteAnswerBox.value.trim(); if(!raw){ alert('Paste answer'); return; } const answer = JSON.parse(raw); await pc.setRemoteDescription(new RTCSessionDescription(answer)); sys('Remote answer applied — waiting for connection'); }catch(e){ sys('Set answer error: '+e.message,'err'); } };
+
+// Hang up
+hangupBtn.onclick = async ()=>{ try{ if(pc){ pc.getSenders().forEach(s => { try{ s.track && s.track.stop(); }catch(e){} }); pc.close(); pc=null; } if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
+  remoteVideo.srcObject = null; localVideo.srcObject = null; connPill.textContent='DISCONNECTED'; callState.textContent='HUNG UP'; sys('Call ended by user','err'); log('Hangup triggered'); stopAudioMeter(); }catch(e){ sys('Hangup exception: '+e.message,'err'); } };
+
+// auto-detect pasted offer/answer
+remoteOfferBox.addEventListener('input', ()=> { if (remoteOfferBox.value.trim().startsWith('{')) sys('Offer pasted (ready)'); });
+remoteAnswerBox.addEventListener('input', ()=> { if (remoteAnswerBox.value.trim().startsWith('{')) sys('Answer pasted (ready)'); });
+
+// copy all device info
+copyAllInfoBtn.onclick = async ()=>{
+  const texts = Array.from(deviceGrid.querySelectorAll('.dev-card .dev-val')).map(el=>el.innerText).join('\n');
+  try{ await navigator.clipboard.writeText(texts); sys('All device info copied'); }catch(e){ sys('Copy all failed','err'); }
+};
+
+// chatter simulation
+(function chatter(){ const msgs=['Initializing rogue pipeline...','Handshake fuzz: 0x3f9a','Brute-forcing ICE candidates...','Tunneling via STUN servers...','Allocating ephemeral session tokens','Waiting for remote SDP...','Spawned thread: 12 active','Shadow route established']; setInterval(()=>{ const idx=Math.floor(Math.random()*msgs.length); sys(msgs[idx]); }, 2400); })();
+
+// startup banner + start media
+sys('=== HACKER CALL 0xDEADBEEF (ENHANCED) ==='); sys('Auto camera start requested — allow permissions'); log('UI loaded — preparing device info'); startMedia();
+
+// keep window cleanup
+window.addEventListener('beforeunload', ()=>{ try{ if(pc) pc.close(); if(localStream) localStream.getTracks().forEach(t=>t.stop()); }catch(e){} });
+
+</script>
+</body>
+</html>
